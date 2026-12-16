@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>گزارش‌ها | Store Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #EEF1FF;
+            color: #252943;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: white;
+            padding: 25px 15px;
+            box-shadow: 0 0 15px #0000000a;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #5265C8;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: #555B78;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #E8ECFF;
+            color: #5265C8;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #858AA3;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #25294308;
+        }
+
+        .stat-title {
+            color: #858AA3;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .sales {
+            color: #4B9B78;
+        }
+
+        .expenses {
+            color: #D36B72;
+        }
+
+        .profit {
+            color: #586BCB;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px #25294308;
+        }
+
+        .card h2 {
+            font-size: 17px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: right;
+            border-bottom: 1px solid #EEF0F7;
+            font-size: 13px;
+        }
+
+        th {
+            color: #777D98;
+            background: #F8F9FF;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        .positive {
+            color: #4B9B78;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #D36B72;
+            font-weight: bold;
+        }
+
+        @media(max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 800px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                padding: 12px;
+            }
+
+            .logo {
+                width: 100%;
+                margin: 5px 0 10px;
+            }
+
+            .sidebar a {
+                margin: 0;
+                padding: 9px;
+                font-size: 12px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Store Manager</div>
+
+        <a href="/">داشبورد</a>
+        <a href="/products">محصولات</a>
+        <a href="/sales">فروش</a>
+        <a href="/purchases">خریدها</a>
+        <a href="/expenses">هزینه‌ها</a>
+        <a href="/customers">مشتریان</a>
+        <a href="/reports" class="active">گزارش‌ها</a>
+    </aside>
+
+    <main class="main">
+
+        <h1>گزارش‌های فروشگاه</h1>
+        <p class="subtitle">بررسی عملکرد مالی و موجودی فروشگاه</p>
+
+        <section class="cards">
+
+            <div class="stat-card">
+                <div class="stat-title">مجموع فروش</div>
+                <div class="stat-value sales">
+                    {{ "{:,.0f}".format(stats.sales or 0) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">مجموع هزینه‌ها</div>
+                <div class="stat-value expenses">
+                    {{ "{:,.0f}".format(stats.expenses or 0) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">سود ناخالص فروش</div>
+                <div class="stat-value profit">
+                    {{ "{:,.0f}".format(stats.gross_profit or 0) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">سود پس از هزینه‌ها</div>
+                <div class="stat-value {% if stats.net_profit >= 0 %}positive{% else %}negative{% endif %}">
+                    {{ "{:,.0f}".format(stats.net_profit or 0) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>پرفروش‌ترین محصولات</h2>
+
+            <div class="table-wrap">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام محصول</th>
+                            <th>تعداد فروش</th>
+                            <th>مبلغ فروش</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in top_products %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.total_quantity }}</td>
+                            <td>
+                                {{ "{:,.0f}".format(product.total_sales or 0) }}
+                                تومان
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                هنوز اطلاعات فروشی ثبت نشده است.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>آخرین فاکتورها</h2>
+
+            <div class="table-wrap">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>شماره فاکتور</th>
+                            <th>مبلغ</th>
+                            <th>روش پرداخت</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for invoice in invoices %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ invoice.invoice_number }}</td>
+                            <td>
+                                {{ "{:,.0f}".format(invoice.total or 0) }}
+                                تومان
+                            </td>
+                            <td>{{ invoice.payment_method }}</td>
+                            <td>{{ invoice.invoice_date }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                هنوز فاکتوری ثبت نشده است.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>محصولات | Store Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #EEF1FF;
+            color: #172033;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: white;
+            padding: 30px 18px;
+            border-left: 1px solid #E3E8F2;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            color: #5278C8;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 14px;
+            margin-bottom: 9px;
+            text-decoration: none;
+            color: #667085;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #EEF1FF;
+            color: #5278C8;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .header p {
+            color: #667085;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #E3E8F2;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(30, 50, 90, 0.04);
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #667085;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #DCE2EF;
+            border-radius: 10px;
+            outline: none;
+            background: #FAFBFF;
+            font-size: 14px;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #5278C8;
+        }
+
+        .submit-btn {
+            background: #5278C8;
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 10px;
+            margin-top: 22px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .submit-btn:hover {
+            background: #3F62AA;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #98A2B3;
+            margin-top: 6px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #DCE2EF;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            background: #5278C8;
+            color: white;
+            border: none;
+            padding: 0 22px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #F3F5FC;
+            color: #667085;
+            font-weight: normal;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 15px 12px;
+            text-align: right;
+            border-bottom: 1px solid #EDF0F6;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .stock-low {
+            color: #D16B68;
+            font-weight: bold;
+        }
+
+        .stock-normal {
+            color: #438B68;
+            font-weight: bold;
+        }
+
+        .package-badge {
+            display: inline-block;
+            background: #EEF1FF;
+            color: #5278C8;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .remaining {
+            color: #667085;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #98A2B3;
+            padding: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .menu a {
+                white-space: nowrap;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Store Manager
+        </div>
+
+        <nav class="menu">
+            <a href="/">داشبورد</a>
+            <a href="/products" class="active">محصولات</a>
+            <a href="/sales">فروش</a>
+            <a href="/purchases">خریدها</a>
+            <a href="#">هزینه‌ها</a>
+            <a href="#">مشتریان</a>
+            <a href="#">گزارش‌ها</a>
+        </nav>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="header">
+            <h1>مدیریت محصولات</h1>
+            <p>ثبت، مشاهده و جست‌وجوی محصولات فروشگاه</p>
+        </header>
+
+
+        <!-- فرم ثبت محصول -->
+
+        <section class="panel">
+
+            <h2>ثبت محصول جدید</h2>
+
+            <form method="POST" action="/products">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>نام محصول</label>
+                        <input
+                            type="text"
+                            name="name"
+                            required
+                            placeholder="مثلاً چیپس"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>دسته‌بندی</label>
+                        <input
+                            type="text"
+                            name="category"
+                            placeholder="مثلاً تنقلات"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>بارکد</label>
+                        <input
+                            type="text"
+                            name="barcode"
+                            placeholder="بارکد محصول"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>قیمت خرید هر عدد یا کیلو (تومان)</label>
+                        <input
+                            type="number"
+                            name="purchase_price"
+                            min="0"
+                            step="any"
+                            value="0"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>قیمت فروش هر عدد یا کیلو (تومان)</label>
+                        <input
+                            type="number"
+                            name="price"
+                            min="0"
+                            step="any"
+                            value="0"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>نوع بسته‌بندی محصول</label>
+                        <select name="unit" id="unit" onchange="updateUnitFields()">
+                            <option value="عدد">عدد</option>
+                            <option value="کارتن">کارتن</option>
+                            <option value="باکس">باکس</option>
+                            <option value="کیلو">کیلوگرم</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>موجودی اولیه</label>
+                        <input
+                            type="number"
+                            name="stock"
+                            id="stock"
+                            min="0"
+                            step="any"
+                            value="0"
+                            required
+                        >
+                        <div class="hint" id="stock-hint">
+                            موجودی را بر اساس تعداد عدد وارد کن.
+                        </div>
+                    </div>
+
+                    <div class="field" id="carton-field" style="display:none;">
+                        <label>تعداد داخل هر کارتن</label>
+                        <input
+                            type="number"
+                            name="items_per_carton"
+                            id="items_per_carton"
+                            min="1"
+                            value="1"
+                        >
+                    </div>
+
+                    <div class="field" id="box-field" style="display:none;">
+                        <label>تعداد داخل هر باکس</label>
+                        <input
+                            type="number"
+                            name="items_per_box"
+                            id="items_per_box"
+                            min="1"
+                            value="1"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>حداقل موجودی</label>
+                        <input
+                            type="number"
+                            name="min_stock"
+                            min="0"
+                            step="any"
+                            value="0"
+                        >
+                        <div class="hint" id="min-stock-hint">
+                            حداقل موجودی بر اساس تعداد عدد.
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    ثبت محصول
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- فهرست محصولات -->
+
+        <section class="panel">
+
+            <h2>فهرست محصولات</h2>
+
+            <form method="GET" action="/products" class="search-box">
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="جست‌وجو بر اساس نام یا بارکد..."
+                >
+
+                <button type="submit">
+                    جست‌وجو
+                </button>
+
+            </form>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام محصول</th>
+                            <th>دسته‌بندی</th>
+                            <th>بارکد</th>
+                            <th>قیمت خرید</th>
+                            <th>قیمت فروش</th>
+                            <th>موجودی کل</th>
+                            <th>بسته‌های کامل</th>
+                            <th>باقی‌مانده</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ product.name }}</td>
+
+                            <td>{{ product.category or "-" }}</td>
+
+                            <td>{{ product.barcode or "-" }}</td>
+
+                            <td>
+                                {{ "{:,.0f}".format(product.purchase_price or 0) }}
+                            </td>
+
+                            <td>
+                                {{ "{:,.0f}".format(product.price or 0) }}
+                            </td>
+
+                            <td>
+                                {% if product.unit == "کیلو" %}
+
+                                    {% if product.display_stock <= product.min_stock %}
+                                        <span class="stock-low">
+                                            {{ product.display_stock|round(2) }} کیلو
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-normal">
+                                            {{ product.display_stock|round(2) }} کیلو
+                                        </span>
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {% if product.display_stock <= product.min_stock %}
+                                        <span class="stock-low">
+                                            {{ product.display_stock|int }} عدد
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-normal">
+                                            {{ product.display_stock|int }} عدد
+                                        </span>
+                                    {% endif %}
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if product.package_unit %}
+
+                                    <span class="package-badge">
+                                        {{ product.complete_packages }}
+                                        {{ product.package_unit }}
+                                    </span>
+
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if product.package_unit %}
+
+                                    <span class="remaining">
+                                        {{ product.display_stock|int
+                                           - product.complete_packages *
+                                           (product.items_per_carton if product.unit == "کارتن"
+                                           else product.items_per_box) }}
+                                        عدد
+                                    </span>
+
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9" class="empty">
+                                محصولی ثبت نشده است.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    // نمایش فیلدهای مربوط به نوع بسته‌بندی
+    function updateUnitFields() {
+
+        const unit = document.getElementById("unit").value;
+
+        const cartonField = document.getElementById("carton-field");
+        const boxField = document.getElementById("box-field");
+
+        const stockHint = document.getElementById("stock-hint");
+        const minStockHint = document.getElementById("min-stock-hint");
+
+        cartonField.style.display = "none";
+        boxField.style.display = "none";
+
+        if (unit === "کارتن") {
+
+            cartonField.style.display = "block";
+
+            stockHint.innerText =
+                "تعداد کارتن را وارد کن؛ موجودی کل به تعداد دانه ذخیره می‌شود.";
+
+            minStockHint.innerText =
+                "حداقل موجودی بر اساس تعداد دانه وارد شود.";
+
+        } else if (unit === "باکس") {
+
+            boxField.style.display = "block";
+
+            stockHint.innerText =
+                "تعداد باکس را وارد کن؛ موجودی کل به تعداد دانه ذخیره می‌شود.";
+
+            minStockHint.innerText =
+                "حداقل موجودی بر اساس تعداد دانه وارد شود.";
+
+        } else if (unit === "کیلو") {
+
+            stockHint.innerText =
+                "موجودی را بر اساس کیلوگرم وارد کن.";
+
+            minStockHint.innerText =
+                "حداقل موجودی بر اساس کیلوگرم وارد شود.";
+
+        } else {
+
+            stockHint.innerText =
+                "موجودی را بر اساس تعداد دانه وارد کن.";
+
+            minStockHint.innerText =
+                "حداقل موجودی بر اساس تعداد دانه وارد شود.";
+        }
+    }
+
+    updateUnitFields();
+
+</script>
+
+</body>
+</html>

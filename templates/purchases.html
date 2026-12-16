@@ -1,0 +1,715 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>خریدها | Store Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #EEF1FF;
+            color: #172033;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 230px;
+            flex-shrink: 0;
+            background: #FFFFFF;
+            padding: 28px 18px;
+            box-shadow: -3px 0 15px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #315BB5;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #667085;
+            padding: 14px;
+            margin-bottom: 9px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #E5ECFF;
+            color: #315BB5;
+            font-weight: bold;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #8992A5;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E3E8F2;
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(30,50,90,0.04);
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #DCE2EF;
+            border-radius: 10px;
+            background: #FAFBFF;
+            color: #172033;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            border-color: #5278C8;
+            box-shadow: 0 0 0 3px rgba(82,120,200,0.10);
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .check-fields {
+            display: none;
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #FFF8EB;
+            border: 1px solid #F3E2C2;
+            border-radius: 13px;
+        }
+
+        .check-fields.show {
+            display: grid;
+        }
+
+        button {
+            border: none;
+            border-radius: 11px;
+            padding: 14px 28px;
+            background: #315BB5;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #244991;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #8992A5;
+            line-height: 1.8;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: #F3F6FF;
+            color: #52617B;
+            font-size: 13px;
+            padding: 16px 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #EDF0F6;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #FAFBFF;
+        }
+
+        .amount {
+            color: #315BB5;
+            font-weight: bold;
+        }
+
+        .payment {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #E5ECFF;
+            color: #315BB5;
+        }
+
+        .delete-form {
+            display: inline;
+        }
+
+        .delete-btn {
+            background: #FCE8E8;
+            color: #C03939;
+            padding: 9px 15px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .delete-btn:hover {
+            background: #F8D4D4;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8992A5;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 170px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .check-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">Store Manager</div>
+
+        <nav class="menu">
+            <a href="/">داشبورد</a>
+            <a href="/products">محصولات</a>
+            <a href="/sales">فروش</a>
+            <a href="/purchases" class="active">خریدها</a>
+            <a href="/expenses">هزینه‌ها</a>
+            <a href="/customers">مشتریان</a>
+            <a href="/reports">گزارش‌ها</a>
+        </nav>
+
+    </aside>
+
+
+    <main class="main">
+
+        <div class="page-title">مدیریت خریدها</div>
+
+        <div class="subtitle">
+            ثبت خرید محصولات و مدیریت موجودی فروشگاه
+        </div>
+
+
+        <!-- فرم ثبت خرید -->
+
+        <section class="card">
+
+            <div class="card-title">ثبت خرید جدید</div>
+
+            <form method="POST" action="/purchases">
+
+                <div class="form-grid">
+
+                    <div class="field full">
+
+                        <label>انتخاب محصول</label>
+
+                        <select name="product_id" required>
+
+                            <option value="">انتخاب محصول</option>
+
+                            {% for product in products %}
+
+                                <option
+                                    value="{{ product.id }}"
+                                    data-unit="{{ product.unit }}"
+                                >
+                                    {{ product.name }}
+
+                                    {% if product.barcode %}
+                                        - {{ product.barcode }}
+                                    {% endif %}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <span class="hint">
+                            محصول موردنظر را انتخاب کن.
+                        </span>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>تعداد خرید</label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            min="1"
+                            step="1"
+                            placeholder="مثلاً ۲۰"
+                            required
+                        >
+
+                        <span class="hint" id="quantity-hint">
+                            تعداد خرید را وارد کن.
+                        </span>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>واحد خرید</label>
+
+                        <select name="unit" id="purchase-unit" required>
+
+                            <option value="عدد">عدد</option>
+                            <option value="کارتن">کارتن</option>
+                            <option value="باکس">باکس</option>
+                            <option value="کیلو">کیلو</option>
+
+                        </select>
+
+                        <span class="hint">
+                            واحد خرید را مطابق بسته‌بندی محصول انتخاب کن.
+                        </span>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>قیمت خرید هر واحد پایه (تومان)</label>
+
+                        <input
+                            type="number"
+                            name="purchase_unit_price"
+                            min="0"
+                            step="any"
+                            placeholder="قیمت خرید"
+                            required
+                        >
+
+                        <span class="hint">
+                            برای محصولات عددی قیمت هر دانه و برای محصولات وزنی قیمت هر کیلو را وارد کن.
+                        </span>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>تاریخ انقضا</label>
+
+                        <input
+                            type="text"
+                            name="expiry_date"
+                            placeholder="مثلاً ۱۴۰۵/۱۲/۲۰"
+                        >
+
+                        <span class="hint">
+                            تاریخ انقضای این محموله را وارد کن.
+                        </span>
+
+                    </div>
+
+
+                    <div class="field full">
+
+                        <label>روش پرداخت</label>
+
+                        <select
+                            name="payment_method"
+                            id="payment_method"
+                            onchange="toggleCheckFields()"
+                            required
+                        >
+
+                            <option value="کارت">کارت</option>
+                            <option value="چک">چک</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- اطلاعات چک -->
+
+                    <div class="check-fields" id="checkFields">
+
+                        <div class="field">
+
+                            <label>شماره چک</label>
+
+                            <input
+                                type="text"
+                                name="check_number"
+                                placeholder="شماره چک"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>در وجه</label>
+
+                            <input
+                                type="text"
+                                name="check_payee"
+                                placeholder="نام دریافت‌کننده"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>تاریخ صدور چک</label>
+
+                            <input
+                                type="text"
+                                name="check_issue_date"
+                                placeholder="۱۴۰۵/۱۲/۲۰"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>تاریخ سررسید چک</label>
+
+                            <input
+                                type="text"
+                                name="check_due_date"
+                                placeholder="۱۴۰۶/۰۱/۲۰"
+                            >
+
+                        </div>
+
+
+                        <div class="field full">
+
+                            <label>توضیحات چک</label>
+
+                            <input
+                                type="text"
+                                name="check_description"
+                                placeholder="توضیحات مربوط به چک"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="full">
+
+                        <button type="submit">
+                            ثبت خرید
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- تاریخچه خریدها -->
+
+        <section class="card">
+
+            <div class="card-title">تاریخچه خریدها</div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام محصول</th>
+                            <th>تعداد خرید</th>
+                            <th>واحد خرید</th>
+                            <th>قیمت واحد پایه</th>
+                            <th>مبلغ کل</th>
+                            <th>تاریخ خرید</th>
+                            <th>تاریخ انقضا</th>
+                            <th>روش پرداخت</th>
+                            <th>عملیات</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for purchase in purchases %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ purchase.product_name }}</td>
+
+                            <td>
+                                {% if purchase.unit == "کیلو" %}
+                                    {{ purchase.quantity|round(2) }}
+                                {% else %}
+                                    {{ purchase.quantity|int }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ purchase.unit or 'عدد' }}</td>
+
+                            <td>
+                                {{ "{:,.0f}".format(purchase.purchase_unit_price or 0) }}
+                                تومان
+                            </td>
+
+                            <td class="amount">
+                                {{ "{:,.0f}".format(purchase.total_cost or 0) }}
+                                تومان
+                            </td>
+
+                            <td>
+                                {{ purchase.purchase_date or '-' }}
+                            </td>
+
+                            <td>
+                                {{ purchase.expiry_date or '-' }}
+                            </td>
+
+                            <td>
+                                <span class="payment">
+                                    {{ purchase.payment_method or '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <form
+                                    class="delete-form"
+                                    method="POST"
+                                    action="{{ url_for('delete_purchase', purchase_id=purchase.id) }}"
+                                    onsubmit="return confirm('آیا از حذف این خرید مطمئن هستی؟ موجودی انبار نیز اصلاح خواهد شد.');"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="delete-btn"
+                                    >
+                                        حذف
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="10" class="empty">
+                                هنوز خریدی ثبت نشده است.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    // نمایش یا مخفی کردن فیلدهای مربوط به چک
+
+    function toggleCheckFields() {
+
+        const paymentMethod =
+            document.getElementById("payment_method").value;
+
+        const checkFields =
+            document.getElementById("checkFields");
+
+        const checkInputs =
+            checkFields.querySelectorAll("input");
+
+        if (paymentMethod === "چک") {
+
+            checkFields.classList.add("show");
+
+            checkInputs.forEach(input => {
+                input.required = true;
+            });
+
+        } else {
+
+            checkFields.classList.remove("show");
+
+            checkInputs.forEach(input => {
+                input.required = false;
+            });
+
+        }
+    }
+
+
+    // تنظیم راهنمای تعداد بر اساس واحد خرید
+
+    const purchaseUnit =
+        document.getElementById("purchase-unit");
+
+    const quantityInput =
+        document.querySelector('input[name="quantity"]');
+
+    const quantityHint =
+        document.getElementById("quantity-hint");
+
+
+    function updateQuantitySettings() {
+
+        if (purchaseUnit.value === "کیلو") {
+
+            quantityInput.min = "0.001";
+            quantityInput.step = "any";
+
+            quantityHint.innerText =
+                "مقدار خرید را بر اساس کیلوگرم وارد کن.";
+
+        } else {
+
+            quantityInput.min = "1";
+            quantityInput.step = "1";
+
+            quantityHint.innerText =
+                "برای عدد، کارتن و باکس فقط تعداد صحیح وارد کن.";
+
+        }
+    }
+
+    purchaseUnit.addEventListener(
+        "change",
+        updateQuantitySettings
+    );
+
+    updateQuantitySettings();
+    toggleCheckFields();
+
+</script>
+
+</body>
+</html>

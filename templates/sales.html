@@ -1,0 +1,915 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فروش | Store Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Tahoma, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #EEF1FF;
+    color: #172033;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: white;
+    padding: 28px 18px;
+    box-shadow: -3px 0 15px rgba(0,0,0,.04);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #315BB5;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.menu a {
+    display: block;
+    text-decoration: none;
+    color: #667085;
+    padding: 14px;
+    margin-bottom: 9px;
+    border-radius: 12px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #E5ECFF;
+    color: #315BB5;
+    font-weight: bold;
+}
+
+.main {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.page-title {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #8992A5;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #E3E8F2;
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(30,50,90,.04);
+}
+
+.card-title {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DCE2EF;
+    border-radius: 10px;
+    background: #FAFBFF;
+    color: #172033;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    border-color: #5278C8;
+}
+
+.search-row {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    background: #315BB5;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #244991;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+th {
+    background: #F3F6FF;
+    color: #52617B;
+    padding: 15px 12px;
+    font-size: 13px;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #EDF0F6;
+    font-size: 13px;
+}
+
+.remove-btn {
+    background: #FCE8E8;
+    color: #C03939;
+    padding: 8px 12px;
+}
+
+.remove-btn:hover {
+    background: #F8D4D4;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantity-control button {
+    padding: 5px 11px;
+}
+
+.total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #E5ECFF;
+    color: #315BB5;
+    padding: 22px;
+    border-radius: 13px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.total-number {
+    font-size: 23px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #8992A5;
+}
+
+.status {
+    margin-top: 15px;
+    color: #C03939;
+    font-size: 13px;
+    min-height: 18px;
+}
+
+.product-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border-bottom: 1px solid #EDF0F6;
+}
+
+.product-info {
+    min-width: 0;
+}
+
+.product-meta {
+    font-size: 12px;
+    color: #8992A5;
+    margin-top: 5px;
+}
+
+.hint {
+    color: #8992A5;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+@media(max-width:800px) {
+    .sidebar { width: 170px; }
+    .main { padding: 20px; }
+}
+
+@media(max-width:600px) {
+    .layout { display: block; }
+    .sidebar { width: 100%; }
+    .search-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">Store Manager</div>
+
+    <nav class="menu">
+        <a href="/">داشبورد</a>
+        <a href="/products">محصولات</a>
+        <a href="/sales" class="active">فروش</a>
+        <a href="/purchases">خریدها</a>
+        <a href="/expenses">هزینه‌ها</a>
+        <a href="/customers">مشتریان</a>
+        <a href="/reports">گزارش‌ها</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+<div class="page-title">مدیریت فروش</div>
+<div class="subtitle">ثبت فاکتور و مدیریت فروش محصولات</div>
+
+<section class="card">
+
+    <div class="card-title">افزودن محصول به فاکتور</div>
+
+    <div class="search-row">
+
+        <input
+            id="productSearch"
+            type="text"
+            placeholder="نام محصول یا بارکد را وارد یا اسکن کن..."
+            autocomplete="off"
+        >
+
+        <button type="button" onclick="addProduct()">
+            افزودن محصول
+        </button>
+
+    </div>
+
+    <div class="hint">
+        برای افزودن سریع، نام محصول یا بارکد را وارد کن و Enter بزن.
+        هر بار اسکن بارکد، یک عدد به سبد اضافه می‌کند.
+    </div>
+
+    <div id="searchResults"></div>
+
+    <div class="status" id="message"></div>
+
+</section>
+
+<section class="card">
+
+    <div class="card-title">سبد خرید / فاکتور جاری</div>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>نام محصول</th>
+                    <th>بارکد</th>
+                    <th>تعداد</th>
+                    <th>واحد</th>
+                    <th>قیمت واحد</th>
+                    <th>مبلغ کل</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+
+            <tbody id="cartBody">
+                <tr>
+                    <td colspan="7" class="empty">
+                        هنوز محصولی اضافه نشده است.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="total-box">
+        <span>مبلغ کل فاکتور</span>
+        <span class="total-number" id="grandTotal">۰ تومان</span>
+    </div>
+
+    <form method="POST" action="/sales" id="invoiceForm">
+
+        <input type="hidden" name="items" id="invoiceItems">
+
+        <div style="margin-top:22px;">
+            <label>روش پرداخت</label>
+
+            <select name="payment_method" required>
+                <option value="کارت">کارت</option>
+                <option value="چک">چک</option>
+            </select>
+        </div>
+
+        <div class="actions">
+
+            <button type="submit" id="submitInvoice" disabled>
+                ثبت نهایی فاکتور
+            </button>
+
+            <button
+                type="button"
+                onclick="clearCart()"
+                style="background:#E8EBF3;color:#52617B;"
+            >
+                پاک کردن فاکتور
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+<section class="card">
+
+    <div class="card-title">۱۰ فاکتور اخیر</div>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>شماره فاکتور</th>
+                    <th>تاریخ</th>
+                    <th>مبلغ</th>
+                    <th>روش پرداخت</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for invoice in invoices %}
+
+                <tr>
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.created_at }}</td>
+                    <td>{{ "{:,.0f}".format(invoice.total) }} تومان</td>
+                    <td>{{ invoice.payment_method }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        هنوز فاکتوری ثبت نشده است.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+
+// اطلاعات محصولات دریافت‌شده از دیتابیس
+const products = [
+
+    {% for product in products %}
+
+    {
+        id: {{ product.id }},
+        name: {{ product.name | tojson }},
+        barcode: {{ product.barcode | tojson }},
+        price: {{ product.price or 0 }},
+        stock: {{ product.stock or 0 }},
+        unit: {{ product.unit | tojson }}
+    },
+
+    {% endfor %}
+
+];
+
+// سبد خرید
+let cart = [];
+
+// تبدیل اعداد و مبلغ به فارسی
+function money(value) {
+
+    return Math.round(value).toLocaleString("fa-IR") + " تومان";
+
+}
+
+// نمایش پیام
+function showMessage(message) {
+
+    document.getElementById("message").textContent = message;
+
+}
+
+// واحد مناسب برای فروش
+function getSaleUnit(product) {
+
+    return product.unit === "کیلو" ? "کیلو" : "عدد";
+
+}
+
+// نمایش موجودی با واحد پایه
+function formatStock(product) {
+
+    if (product.unit === "کیلو") {
+
+        return Number(product.stock).toLocaleString("fa-IR") + " کیلو";
+
+    }
+
+    return Number(product.stock).toLocaleString("fa-IR") + " عدد";
+
+}
+
+// جلوگیری از نمایش متن به شکل HTML
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+
+    })[char]);
+
+}
+
+// جست‌وجوی محصول
+function searchProduct() {
+
+    const value = document
+        .getElementById("productSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const results = document.getElementById("searchResults");
+
+    if (!value) {
+
+        results.innerHTML = "";
+        return;
+
+    }
+
+    const found = products.filter(product =>
+
+        product.name.toLowerCase().includes(value) ||
+
+        String(product.barcode || "")
+            .toLowerCase()
+            .includes(value)
+
+    );
+
+    if (found.length === 0) {
+
+        results.innerHTML =
+            '<p class="empty">محصولی پیدا نشد.</p>';
+
+        return;
+
+    }
+
+    results.innerHTML = found.map(product => `
+
+        <div class="product-result">
+
+            <div class="product-info">
+
+                <strong>${escapeHTML(product.name)}</strong>
+
+                <div class="product-meta">
+
+                    بارکد: ${escapeHTML(product.barcode || "-")}
+
+                    | موجودی: ${formatStock(product)}
+
+                    | قیمت: ${money(product.price)}
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                onclick="addToCart(${product.id})"
+            >
+                افزودن
+            </button>
+
+        </div>
+
+    `).join("");
+
+}
+
+// افزودن محصول به سبد
+function addToCart(productId) {
+
+    const product = products.find(p => p.id === productId);
+
+    if (!product) {
+
+        showMessage("محصول پیدا نشد.");
+        return;
+
+    }
+
+    const existing = cart.find(item =>
+        item.product_id === productId
+    );
+
+    const currentQuantity = existing ? existing.quantity : 0;
+
+    const nextQuantity = currentQuantity + 1;
+
+    if (nextQuantity > Number(product.stock)) {
+
+        showMessage("موجودی این محصول کافی نیست.");
+        return;
+
+    }
+
+    if (existing) {
+
+        existing.quantity++;
+
+    } else {
+
+        cart.push({
+
+            product_id: product.id,
+            name: product.name,
+            barcode: product.barcode,
+            price: Number(product.price),
+            quantity: 1,
+            stock: Number(product.stock),
+            unit: getSaleUnit(product)
+
+        });
+
+    }
+
+    showMessage("");
+
+    renderCart();
+
+}
+
+// افزودن با جست‌وجو یا بارکد
+function addProduct() {
+
+    const input = document.getElementById("productSearch");
+
+    const value = input.value.trim().toLowerCase();
+
+    if (!value) {
+
+        showMessage("نام یا بارکد محصول را وارد کن.");
+        return;
+
+    }
+
+    // اولویت با تطابق دقیق بارکد
+    const exactBarcode = products.filter(product =>
+
+        String(product.barcode || "").toLowerCase() === value
+
+    );
+
+    if (exactBarcode.length === 1) {
+
+        addToCart(exactBarcode[0].id);
+
+        input.value = "";
+        document.getElementById("searchResults").innerHTML = "";
+
+        return;
+
+    }
+
+    // جست‌وجوی نام یا بخشی از بارکد
+    const found = products.filter(product =>
+
+        product.name.toLowerCase().includes(value) ||
+
+        String(product.barcode || "").toLowerCase().includes(value)
+
+    );
+
+    if (found.length === 1) {
+
+        addToCart(found[0].id);
+
+        input.value = "";
+        document.getElementById("searchResults").innerHTML = "";
+
+    } else if (found.length > 1) {
+
+        showMessage("چند محصول پیدا شد؛ محصول موردنظر را انتخاب کن.");
+
+    } else {
+
+        showMessage("محصولی پیدا نشد.");
+
+    }
+
+}
+
+// افزایش تعداد
+function increaseQuantity(productId) {
+
+    const item = cart.find(i => i.product_id === productId);
+
+    if (!item) return;
+
+    if (item.quantity + 1 > item.stock) {
+
+        showMessage("موجودی کافی نیست.");
+        return;
+
+    }
+
+    item.quantity++;
+
+    showMessage("");
+
+    renderCart();
+
+}
+
+// کاهش تعداد
+function decreaseQuantity(productId) {
+
+    const item = cart.find(i => i.product_id === productId);
+
+    if (!item) return;
+
+    item.quantity--;
+
+    if (item.quantity <= 0) {
+
+        cart = cart.filter(i => i.product_id !== productId);
+
+    }
+
+    showMessage("");
+
+    renderCart();
+
+}
+
+// حذف محصول از سبد
+function removeProduct(productId) {
+
+    cart = cart.filter(i => i.product_id !== productId);
+
+    showMessage("");
+
+    renderCart();
+
+}
+
+// پاک کردن کامل سبد
+function clearCart() {
+
+    cart = [];
+
+    showMessage("");
+
+    renderCart();
+
+}
+
+// نمایش سبد خرید
+function renderCart() {
+
+    const body = document.getElementById("cartBody");
+
+    if (cart.length === 0) {
+
+        body.innerHTML = `
+
+            <tr>
+
+                <td colspan="7" class="empty">
+
+                    هنوز محصولی اضافه نشده است.
+
+                </td>
+
+            </tr>
+
+        `;
+
+    } else {
+
+        body.innerHTML = cart.map(item => `
+
+            <tr>
+
+                <td>${escapeHTML(item.name)}</td>
+
+                <td>${escapeHTML(item.barcode || "-")}</td>
+
+                <td>
+
+                    <div class="quantity-control">
+
+                        <button
+                            type="button"
+                            onclick="increaseQuantity(${item.product_id})"
+                        >+</button>
+
+                        <span>
+                            ${Number(item.quantity).toLocaleString("fa-IR")}
+                        </span>
+
+                        <button
+                            type="button"
+                            onclick="decreaseQuantity(${item.product_id})"
+                        >-</button>
+
+                    </div>
+
+                </td>
+
+                <td>${escapeHTML(item.unit)}</td>
+
+                <td>${money(item.price)}</td>
+
+                <td>${money(item.price * item.quantity)}</td>
+
+                <td>
+
+                    <button
+                        type="button"
+                        class="remove-btn"
+                        onclick="removeProduct(${item.product_id})"
+                    >
+                        حذف
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    }
+
+    // محاسبه مجموع فاکتور
+    const total = cart.reduce(
+
+        (sum, item) => sum + item.price * item.quantity,
+
+        0
+
+    );
+
+    document.getElementById("grandTotal").textContent = money(total);
+
+    // آماده‌سازی اطلاعات برای ارسال به Flask
+    document.getElementById("invoiceItems").value =
+
+        JSON.stringify(cart.map(item => ({
+
+            product_id: item.product_id,
+            quantity: item.quantity
+
+        })));
+
+    // غیرفعال بودن ثبت فاکتور در صورت خالی بودن سبد
+    document.getElementById("submitInvoice").disabled =
+
+        cart.length === 0;
+
+}
+
+// جست‌وجو هنگام تایپ
+document.getElementById("productSearch")
+
+    .addEventListener("input", function() {
+
+        searchProduct();
+
+        showMessage("");
+
+    });
+
+// ثبت با Enter
+document.getElementById("productSearch")
+
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            addProduct();
+
+        }
+
+    });
+
+// بررسی نهایی قبل از ثبت فاکتور
+document.getElementById("invoiceForm")
+
+    .addEventListener("submit", function(event) {
+
+        if (cart.length === 0) {
+
+            event.preventDefault();
+
+            showMessage("سبد خرید خالی است.");
+
+            return;
+
+        }
+
+        // کنترل دوباره موجودی قبل از ارسال
+        for (const item of cart) {
+
+            const product = products.find(p =>
+
+                p.id === item.product_id
+
+            );
+
+            if (!product || item.quantity > Number(product.stock)) {
+
+                event.preventDefault();
+
+                showMessage("موجودی یکی از محصولات کافی نیست.");
+
+                return;
+
+            }
+
+        }
+
+        document.getElementById("submitInvoice").disabled = true;
+
+    });
+
+// آماده‌سازی اولیه صفحه
+renderCart();
+
+</script>
+
+</body>
+</html>

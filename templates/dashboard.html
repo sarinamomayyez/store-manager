@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد | Store Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #EEF1FF;
+            color: #172033;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: white;
+            padding: 30px 18px;
+            border-left: 1px solid #E3E8F2;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #5278C8;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 14px;
+            margin-bottom: 9px;
+            text-decoration: none;
+            color: #667085;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #EEF1FF;
+            color: #5278C8;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .header p {
+            color: #667085;
+            margin-top: 9px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E3E8F2;
+            border-radius: 19px;
+            padding: 24px;
+            box-shadow: 0 5px 18px rgba(30, 50, 90, 0.04);
+        }
+
+        .card-title {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .card-value small {
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .sales {
+            background: #D8E3FA;
+        }
+
+        .expenses {
+            background: #F8E2C4;
+        }
+
+        .products {
+            background: #D5EAD9;
+        }
+
+        .inventory {
+            background: #E8DDF5;
+        }
+
+        .welcome {
+            margin-top: 28px;
+            background: white;
+            border-radius: 19px;
+            padding: 25px;
+            border: 1px solid #E3E8F2;
+        }
+
+        .welcome h2 {
+            margin-top: 0;
+        }
+
+        @media (max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .menu a {
+                white-space: nowrap;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Store Manager
+        </div>
+
+        <nav class="menu">
+            <a href="/" class="active">داشبورد</a>
+            <a href="#">محصولات</a>
+            <a href="#">فروش</a>
+            <a href="#">خریدها</a>
+            <a href="#">هزینه‌ها</a>
+            <a href="#">مشتریان</a>
+            <a href="#">گزارش‌ها</a>
+        </nav>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <h1>داشبورد فروشگاه</h1>
+            <p>خلاصه وضعیت مالی و موجودی فروشگاه</p>
+        </header>
+
+        <section class="cards">
+
+            <div class="card sales">
+                <div class="card-title">مجموع فروش</div>
+                <div class="card-value">
+                    {{ "{:,.0f}".format(stats.sales) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+            <div class="card expenses">
+                <div class="card-title">مجموع هزینه‌ها</div>
+                <div class="card-value">
+                    {{ "{:,.0f}".format(stats.expenses) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+            <div class="card products">
+                <div class="card-title">تعداد محصولات</div>
+                <div class="card-value">
+                    {{ stats.products }}
+                    <small>محصول</small>
+                </div>
+            </div>
+
+            <div class="card inventory">
+                <div class="card-title">ارزش موجودی انبار</div>
+                <div class="card-value">
+                    {{ "{:,.0f}".format(stats.inventory_value) }}
+                    <small>تومان</small>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="welcome">
+            <h2>به سیستم مدیریت فروشگاه خوش آمدید</h2>
+            <p>
+                از منوی سمت راست می‌توانی بخش‌های مختلف فروشگاه را مدیریت کنی.
+            </p>
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
